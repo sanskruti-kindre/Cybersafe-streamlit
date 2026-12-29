@@ -1,7 +1,6 @@
 """CyberSafe – Digital Safety & Cybersecurity Awareness Portal.
 
-Built strictly with Python, Streamlit, JSON file storage, bcrypt password hashing,
-and Streamlit Session State. No SQL, Firebase, React, Node.js, or external auth services.
+
 """
 
 from __future__ import annotations
