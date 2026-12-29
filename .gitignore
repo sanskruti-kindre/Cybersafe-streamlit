@@ -1,0 +1,30 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables & secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local user data file (excluded from GitHub so private accounts are never committed)
+data/users.json
+data/*.tmp
+
+# Test & IDE artifacts
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
