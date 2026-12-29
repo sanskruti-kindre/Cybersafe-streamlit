@@ -238,7 +238,11 @@ def render_image_safe(filename: str, caption: str, fallback_title: str, fallback
     img_path = get_image_path(filename)
     if img_path is not None:
         try:
-            st.image(str(img_path), caption=caption if caption else None, width="stretch")
+            img = str(img_path)
+            if filename == "hero_cybersecurity.jpg":
+                from PIL import Image
+                img = Image.open(img_path).crop((600, 60, 1340, 676))
+            st.image(img, caption=caption if caption else None, width="stretch")
             return
         except Exception:
             pass
