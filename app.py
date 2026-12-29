@@ -1,6 +1,7 @@
 """CyberSafe – Digital Safety & Cybersecurity Awareness Portal.
 
-
+Built strictly with Python, Streamlit, JSON file storage, bcrypt password hashing,
+and Streamlit Session State. No SQL, Firebase, React, Node.js, or external auth services.
 """
 
 from __future__ import annotations
@@ -434,11 +435,6 @@ def page_home() -> None:
                 if st.button(f"Open {title}", key=key, width="stretch", type="secondary"):
                     navigate_to(target)
 
-    st.info(
-        "Privacy Note: CyberSafe is an educational portal. Never enter real banking PINs, OTPs, "
-        "or primary email passwords into any testing form. Sample password checks run purely in memory and are never saved."
-    )
-
 
 # ---------------------------------------------------------------------------
 # B. User Registration
@@ -483,26 +479,6 @@ def page_register() -> None:
 
         if st.button("Already registered? Go to Login", type="secondary", key="reg_to_login"):
             navigate_to("Login")
-
-    with col_info:
-        st.markdown(
-            """
-            <div class="cs-card">
-                <h4 style="margin-top: 0;">How your account data is handled</h4>
-                <ul style="font-size: 0.92rem; line-height: 1.7; padding-left: 18px;">
-                    <li>Passwords are never saved as plain text—each password is hashed with <strong>bcrypt</strong>.</li>
-                    <li>Duplicate email registrations are blocked automatically.</li>
-                    <li>Password hashes are never displayed in the interface.</li>
-                    <li>This educational project stores accounts locally in <code>data/users.json</code>.</li>
-                </ul>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.warning(
-            "Deployment Limitation: Local JSON storage does not guarantee persistence across restarts or redeployments on Streamlit Community Cloud."
-        )
-
 
 # ---------------------------------------------------------------------------
 # C. User Login & Logout
@@ -549,20 +525,6 @@ def page_login() -> None:
 
         if st.button("Need an account? Register here", type="secondary", key="login_to_reg"):
             navigate_to("Register")
-
-    with col_info:
-        st.markdown(
-            """
-            <div class="cs-card">
-                <h4 style="margin-top: 0;">Protected Personal Space</h4>
-                <p style="font-size: 0.92rem; line-height: 1.65;">
-                    Once signed in, your dashboard displays only your own account details, completed learning modules,
-                    and quiz attempts for the current session. CyberSafe has no admin login or public user directory.
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
 
 
 # ---------------------------------------------------------------------------
@@ -744,19 +706,12 @@ def page_safety_tips() -> None:
         "Cyber Safety Tips",
         "Practical defensive habits you can apply immediately across passwords, devices, social media, email, and online payments.",
     )
-    workspace = get_active_workspace(st.session_state)
-    checklist: Dict[str, bool] = workspace["safety_checklist"]
-
     categories = ["All Categories"] + [item["category"] for item in SAFETY_TIPS]
     selected_cat = st.selectbox("Filter by topic", options=categories)
 
     visible_groups = (
         SAFETY_TIPS if selected_cat == "All Categories" else [t for t in SAFETY_TIPS if t["category"] == selected_cat]
     )
-
-    total_tips = sum(len(group["tips"]) for group in SAFETY_TIPS)
-    checked_count = sum(1 for v in checklist.values() if v)
-    st.caption(f"Personal session checklist: {checked_count} of {total_tips} safety habits checked off.")
 
     for row_start in range(0, len(visible_groups), 2):
         cols = st.columns(2, gap="medium")
@@ -771,14 +726,7 @@ def page_safety_tips() -> None:
                     """,
                     unsafe_allow_html=True,
                 )
-                for idx, tip in enumerate(group["tips"]):
-                    tip_key = f"{group['id']}_{idx}"
-                    val = st.checkbox(
-                        tip,
-                        value=bool(checklist.get(tip_key, False)),
-                        key=f"chk_{tip_key}",
-                    )
-                    checklist[tip_key] = val
+                st.markdown("\n".join(f"- {tip}" for tip in group["tips"]))
 
 
 # ---------------------------------------------------------------------------
@@ -981,11 +929,6 @@ def page_password_checker() -> None:
         "Password Strength Checker",
         "Inspect how length, character variety, and predictable patterns affect a sample password's resistance to guessing.",
     )
-    st.warning(
-        "Privacy & Security Notice: Use ONLY a made-up sample password. Your input is evaluated strictly in memory, "
-        "is never saved, logged, or transmitted, and no automated tool can guarantee a password is completely secure."
-    )
-
     if "pw_checker_result" not in st.session_state:
         st.session_state["pw_checker_result"] = None
 
@@ -1051,8 +994,6 @@ def page_password_checker() -> None:
         st.markdown("#### Suggestions to Improve")
         for suggestion in result["suggestions"]:
             st.markdown(f"- {suggestion}")
-
-        st.caption(result["disclaimer"])
 
 
 # ---------------------------------------------------------------------------
